@@ -1,0 +1,205 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0">
+
+    <title>IoT Environmental Dashboard</title>
+
+    <link rel="stylesheet" href="style.css">
+
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4"></script>
+
+    <script src="app.js" defer></script>
+</head>
+
+<body>
+
+    <section id="loginPage" class="login-page">
+        <form id="loginForm" class="login-card">
+
+            <h1>IoT Environmental Monitor</h1>
+            <p>EFR32xG21 | HCMUS</p>
+
+            <label for="email">Email</label>
+            <input id="email" type="email"
+                   placeholder="Email address" required>
+
+            <label for="password">Password</label>
+            <input id="password" type="password"
+                   placeholder="Password" required>
+
+            <button id="loginButton" type="submit">
+                Login
+            </button>
+
+            <p id="loginStatus" role="status"></p>
+
+        </form>
+    </section>
+
+    <main id="dashboard" hidden>
+
+        <header class="topbar">
+            <div>
+                <h1>Environmental Dashboard</h1>
+                <p>EFR32xG21 | BH1750 | BMP280</p>
+            </div>
+
+            <div class="account">
+                <span id="userEmail"></span>
+                <button id="logoutButton">Logout</button>
+            </div>
+        </header>
+
+        <div class="statusbar">
+            <span id="cloudStatus">Connecting...</span>
+            <span id="lastUpdate">Last sample: --</span>
+        </div>
+
+        <section class="sensor-grid">
+
+            <article class="card">
+                <h3>BH1750 - Light intensity</h3>
+                <div id="luxValue" class="value light">
+                    -- lux
+                </div>
+                <p id="luxStats">MIN: -- MAX: -- AVG: --</p>
+            </article>
+
+            <article class="card">
+                <h3>BMP280 - Air pressure</h3>
+                <div id="pressureValue" class="value pressure">
+                    -- hPa
+                </div>
+                <p id="pressureStats">
+                    MIN: -- MAX: -- AVG: --
+                </p>
+            </article>
+
+        </section>
+
+        <section class="sensor-grid">
+
+            <article class="card">
+                <h3>Light intensity</h3>
+                <div class="chart-container">
+                    <canvas id="luxChart"></canvas>
+                </div>
+            </article>
+
+            <article class="card">
+                <h3>Air pressure</h3>
+                <div class="chart-container">
+                    <canvas id="pressureChart"></canvas>
+                </div>
+            </article>
+
+        </section>
+
+        <section class="card">
+
+            <h2>Cloud Data Filter</h2>
+
+            <form id="filterForm" class="filter-grid">
+
+                <div>
+                    <label for="fromDate">From date (UTC)</label>
+                    <input id="fromDate" type="date" required>
+                </div>
+
+                <div>
+                    <label for="toDate">To date (UTC)</label>
+                    <input id="toDate" type="date" required>
+                </div>
+
+                <div>
+                    <label for="device">Device ID</label>
+                    <input id="device" value="EFR32_01" required>
+                </div>
+
+                <div>
+                    <label for="sensor">Sensor</label>
+                    <select id="sensor">
+                        <option value="3">Both sensors</option>
+                        <option value="1">BH1750</option>
+                        <option value="2">BMP280</option>
+                    </select>
+                </div>
+
+                <button type="submit">Search Data</button>
+
+                <button id="liveButton" type="button">
+                    Live Monitoring
+                </button>
+
+                <button id="exportButton" type="button">
+                    Export CSV
+                </button>
+
+            </form>
+
+            <p id="queryStatus" role="status"></p>
+
+        </section>
+
+        <section class="summary-grid">
+
+            <article class="card">
+                <h3>Displayed records</h3>
+                <div id="recordCount" class="summary-value">0</div>
+            </article>
+
+            <article class="card">
+                <h3>Sampling interval</h3>
+                <div id="sampleInterval" class="summary-value">--</div>
+            </article>
+
+            <article class="card">
+                <h3>BLE interval</h3>
+                <div id="bleInterval" class="summary-value">--</div>
+            </article>
+
+            <article class="card">
+                <h3>Data filter</h3>
+                <div id="filterMode" class="summary-value">--</div>
+            </article>
+
+        </section>
+
+        <section class="card">
+
+            <h2>Measurement History</h2>
+
+            <div class="table-container">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Timestamp (UTC)</th>
+                            <th>Device</th>
+                            <th>Sequence</th>
+                            <th>Light (lux)</th>
+                            <th>Pressure (hPa)</th>
+                            <th>Sampling (ms)</th>
+                            <th>BLE (ms)</th>
+                            <th>Filter</th>
+                        </tr>
+                    </thead>
+
+                    <tbody id="historyBody"></tbody>
+                </table>
+            </div>
+
+        </section>
+
+        <footer>
+            IoT Project 2026 | HCMUS |
+            Supabase PostgreSQL
+        </footer>
+
+    </main>
+
+</body>
+</html>
